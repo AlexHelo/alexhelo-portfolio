@@ -1,0 +1,1267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ALEX HELO</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,300&family=Barlow+Condensed:wght@400;600;700;800&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #060606;
+    --text: #d4d0ca;
+    --bone: #f0ebe3;
+    --dim: #666;
+    --accent: #c4553a;
+  }
+
+  html, body {
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+  }
+
+
+  body {
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+
+  /* ── GRAIN ── */
+  .grain {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    pointer-events: none;
+    opacity: 0.22;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 256px 256px;
+  }
+
+  /* ── VIGNETTE ── */
+  .vig {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    pointer-events: none;
+    background: radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,0.5) 100%);
+  }
+
+  /* ── VHS LINE ── */
+  .vhs {
+    position: fixed;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: rgba(255,255,255,0.06);
+    z-index: 10001;
+    pointer-events: none;
+    animation: vScan 0.2s linear forwards;
+  }
+  @keyframes vScan {
+    0% { top: 15%; opacity: 1; }
+    100% { top: 85%; opacity: 0; }
+  }
+
+  /* ── HEADER ── */
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.9rem 2.8rem;
+    flex-shrink: 0;
+    z-index: 20;
+    position: relative;
+  }
+
+  .hdr-l {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.55rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--bone);
+    border: 1px solid #444;
+    padding: 0.3rem 0.7rem;
+    cursor: pointer;
+    transition: border-color 0.15s;
+    background: none;
+  }
+
+  .hdr-l:hover { border-color: #777; }
+
+  .hdr-c {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 2.4rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--bone);
+  }
+
+  .hdr-r {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.55rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--bone);
+  }
+
+  .filters { display: none; }
+
+  /* ── PORTFOLIO VIEW ── */
+  .portfolio-view {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    z-index: 20;
+  }
+
+  /* ── CAROUSEL ── */
+  .carousel {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+    min-height: 0;
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .carousel.dragging { cursor: grabbing; }
+  .carousel.dragging .t { pointer-events: none; }
+
+  .track {
+    position: absolute;
+    bottom: 0;
+    top: 0;
+    left: 0;
+    display: flex;
+    align-items: center;
+    will-change: transform;
+    transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+  }
+
+  /* ── ARROWS ── */
+  .arrows {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    justify-content: space-between;
+    pointer-events: none;
+    padding: 0 2.5rem;
+    z-index: 25;
+  }
+
+  .arrow {
+    background: none;
+    border: none;
+    color: var(--bone);
+    opacity: 0.35;
+    font-size: 1.2rem;
+    cursor: pointer;
+    padding: 0.5rem;
+    transition: opacity 0.15s;
+    line-height: 1;
+    pointer-events: auto;
+  }
+
+  .arrow:hover { opacity: 0.9; }
+
+  /* ── TAPE ── */
+  .t {
+    flex-shrink: 0;
+    cursor: pointer;
+    position: relative;
+    border-radius: 2px;
+    overflow: hidden;
+    z-index: 1;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.6), 0 2px 8px rgba(0,0,0,0.4);
+    transition:
+      width 0.4s cubic-bezier(0.25, 1, 0.5, 1),
+      margin 0.4s cubic-bezier(0.25, 1, 0.5, 1),
+      box-shadow 0.3s ease;
+    will-change: transform, width, margin;
+  }
+
+  .t:not(.on) {
+    animation: wobble 3s ease-in-out infinite;
+    animation-delay: var(--wobble-delay, 0s);
+  }
+
+  .carousel.scrolling .t:not(.on) {
+    animation: none;
+    transition: transform 0.15s ease-out;
+  }
+
+  .t:hover:not(.on) {
+    transform: translateY(-10px) rotate(0deg) !important;
+    animation: none;
+    z-index: 5;
+  }
+
+  @keyframes wobble {
+    0%, 100% { transform: translateY(0px) rotate(-0.3deg); }
+    25% { transform: translateY(-1px) rotate(0.2deg); }
+    50% { transform: translateY(0px) rotate(0.3deg); }
+    75% { transform: translateY(1px) rotate(-0.2deg); }
+  }
+
+  /* Spine highlight */
+  .t::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      90deg,
+      rgba(0,0,0,0.4) 0%,
+      rgba(0,0,0,0) 14%,
+      rgba(255,255,255,0.07) 42%,
+      rgba(255,255,255,0) 58%,
+      rgba(0,0,0,0) 86%,
+      rgba(0,0,0,0.4) 100%
+    );
+    z-index: 3;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+
+  .t.on::before { opacity: 0; }
+
+  /* ── SPINE ── */
+  .sp {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    transition: opacity 0.2s ease;
+  }
+
+  .t.on .sp { opacity: 0; pointer-events: none; }
+
+  .spine-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 1;
+  }
+
+  .t:has(.spine-img) .sp-lbl,
+  .t:has(.spine-img) .sp-yr,
+  .t:has(.spine-img) .sp-notch,
+  .t:has(.spine-img) .sp-line {
+    display: none;
+  }
+
+  .sp-lbl {
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.9);
+    text-shadow: 0 1px 5px rgba(0,0,0,0.8);
+    z-index: 2;
+    white-space: nowrap;
+  }
+
+  .sp-yr {
+    position: absolute;
+    bottom: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.38rem;
+    color: rgba(255,255,255,0.25);
+    z-index: 2;
+    letter-spacing: 0.1em;
+  }
+
+  .sp-notch {
+    position: absolute;
+    top: 9px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 36px;
+    height: 10px;
+    border: 1px solid rgba(255,255,255,0.08);
+    z-index: 2;
+  }
+
+  .sp-line {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: rgba(255,255,255,0.04);
+    z-index: 2;
+  }
+
+  /* ── ACTIVE ── */
+  .t.on {
+    z-index: 10;
+    transform: translateY(-14px);
+    border-radius: 3px;
+    overflow: visible;
+    background: transparent !important;
+    box-shadow: none;
+  }
+
+  /* ── FRONT COVER TILT ── */
+  .t.on .fr {
+    transform: rotate(-8deg);
+    box-shadow:
+      -6px 4px 25px rgba(0,0,0,0.6),
+      0 10px 40px rgba(0,0,0,0.5);
+  }
+
+  /* ── CASSETTE ── */
+  .cassette {
+    position: absolute;
+    top: 8%;
+    bottom: 4%;
+    left: 10%;
+    right: 10%;
+    z-index: -1;
+    opacity: 0;
+    transform-origin: bottom right;
+    transform: rotate(0deg);
+    transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.1s ease;
+    pointer-events: none;
+  }
+
+  .t.on .cassette {
+    transform: rotate(12deg);
+    opacity: 1;
+    transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1) 0.25s, opacity 0.08s ease 0.22s;
+  }
+
+  .cassette img {
+    width: 100%;
+    height: 100%;
+    object-fit: fill;
+    border-radius: 2px;
+    filter: drop-shadow(4px 4px 16px rgba(0,0,0,0.6));
+  }
+
+
+  /* ── FRONT ── */
+  .fr {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    border-radius: 3px;
+    overflow: hidden;
+    text-align: center;
+    padding: 1.2rem;
+    opacity: 0;
+    transform-origin: bottom right;
+    transform: rotate(0deg);
+    transition: opacity 0.15s ease, transform 0.18s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.18s ease;
+    pointer-events: none;
+  }
+
+  /* Hide text overlays when VHS cover is present */
+  .fr:has(.vhs-cover) .fr-ico,
+  .fr:has(.vhs-cover) .fr-name,
+  .fr:has(.vhs-cover) .fr-role {
+    display: none;
+  }
+
+  .t.on .fr {
+    opacity: 1;
+    pointer-events: auto;
+    transition: opacity 0.12s ease, transform 0.2s cubic-bezier(0.4, 0, 0.2, 1) 0.22s, box-shadow 0.2s ease 0.22s;
+  }
+
+  .fr-ico { font-size: 1.5rem; margin-bottom: 0.8rem; opacity: 0.6; }
+
+  .fr-name {
+    font-family: 'Inter', sans-serif;
+    font-weight: 800;
+    font-size: 1.6rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    line-height: 1;
+    margin-bottom: 0.5rem;
+    color: #fff;
+    text-shadow: 2px 3px 10px rgba(0,0,0,0.6);
+  }
+
+  .fr-role {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.42rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.35);
+  }
+
+  .fr::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 20% 10%, rgba(255,255,255,0.04) 0%, transparent 40%),
+      radial-gradient(ellipse at 80% 90%, rgba(0,0,0,0.2) 0%, transparent 40%);
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  /* ── INFO ── */
+  .info {
+    flex-shrink: 0;
+    text-align: center;
+    padding: 0 2rem 0.2rem;
+    margin-top: -0.5rem;
+    z-index: 20;
+    position: relative;
+    min-height: 110px;
+  }
+
+  .info-in {
+    position: relative;
+    transition: opacity 0.25s ease, transform 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+  }
+
+  .info-in.out {
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 0.15s ease, transform 0.15s ease;
+  }
+
+  .i-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 1.6rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    margin-bottom: 0.1rem;
+    color: var(--bone);
+  }
+
+  .i-sub {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.58rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.12rem;
+  }
+
+  .i-year {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.62rem;
+    color: var(--dim);
+    margin-bottom: 0.5rem;
+  }
+
+  .i-desc {
+    font-size: 0.68rem;
+    line-height: 1.45;
+    color: #888;
+    max-width: 480px;
+    margin: 0 auto 0.4rem;
+  }
+
+  .i-tags {
+    display: flex;
+    justify-content: center;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+  }
+
+  .tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.42rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.2rem 0.5rem;
+    border: 1px solid #2a2a2a;
+    color: var(--dim);
+  }
+
+  /* ── ABOUT ── */
+  .about-view {
+    display: none;
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 2rem 3rem;
+    text-align: center;
+    z-index: 20;
+    position: relative;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .about-view.visible { display: flex; }
+
+  .portfolio-view.hidden,
+  .filters.hidden { display: none !important; }
+
+  .about-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 2.8rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--bone);
+    margin-bottom: 0.4rem;
+  }
+
+  .about-tagline {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 2.5rem;
+  }
+
+  .about-bio {
+    font-size: 0.88rem;
+    line-height: 1.75;
+    color: #999;
+    max-width: 580px;
+    margin-bottom: 2rem;
+  }
+
+  .about-details {
+    display: flex;
+    gap: 3rem;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .about-col h3 {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.5rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.6rem;
+  }
+
+  .about-col p {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.52rem;
+    line-height: 2;
+    color: var(--dim);
+    letter-spacing: 0.05em;
+  }
+
+  .about-contact {
+    display: flex;
+    gap: 1.5rem;
+    margin-top: 0.5rem;
+  }
+
+  .about-contact a {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.55rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--bone);
+    text-decoration: none;
+    border: 1px solid #333;
+    padding: 0.4rem 1rem;
+    transition: border-color 0.15s;
+  }
+
+  .about-contact a:hover { border-color: #777; }
+
+  /* ── FOOTER ── */
+  footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.5rem 2.8rem 0.8rem;
+    flex-shrink: 0;
+    z-index: 20;
+  }
+
+  .ft-l {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.52rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--bone);
+    opacity: 0.45;
+  }
+
+  .ft-r { display: flex; gap: 1.5rem; }
+
+  .ft-r a {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.55rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--bone);
+    opacity: 0.45;
+    text-decoration: none;
+    transition: opacity 0.12s;
+  }
+
+  .ft-r a:hover { opacity: 1; }
+
+  /* ── TAPE COLORS ── */
+  .t[data-c="wine"]    { background: #4a2030; }
+  .t[data-c="wine"]    .fr { background: #3d1a28; }
+  .t[data-c="teal"]    { background: #1a4040; }
+  .t[data-c="teal"]    .fr { background: #153636; }
+  .t[data-c="crimson"] { background: #7a2018; }
+  .t[data-c="crimson"] .fr { background: #621a14; }
+  .t[data-c="navy"]    { background: #1a3050; }
+  .t[data-c="navy"]    .fr { background: #152842; }
+  .t[data-c="slate"]   { background: #303040; }
+  .t[data-c="slate"]   .fr { background: #282835; }
+  .t[data-c="forest"]  { background: #203820; }
+  .t[data-c="forest"]  .fr { background: #1a2e1a; }
+  .t[data-c="amber"]   { background: #705020; }
+  .t[data-c="amber"]   .fr { background: #5e4418; }
+
+  /* VHS cover images */
+  .vhs-cover {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    position: absolute;
+    top: 0;
+    left: 0;
+  }
+  .t[data-c="sunrise"] { background: #8a5528; }
+  .t[data-c="sunrise"] .fr { background: #724820; }
+  .t[data-c="violet"]  { background: #4a2860; }
+  .t[data-c="violet"]  .fr { background: #3e2252; }
+  .t[data-c="coral"]   { background: #6b3838; }
+  .t[data-c="coral"]   .fr { background: #5a3030; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    header { padding: 1rem 1.2rem; }
+    .hdr-l { font-size: 0.48rem; padding: 0.25rem 0.5rem; }
+    .hdr-c { position: static; transform: none; font-size: 0.9rem; }
+    .hdr-r { font-size: 0.48rem; }
+    .fb { font-size: 0.45rem; padding: 0.3rem 0.55rem; }
+    .arrows { padding: 0 1.2rem; }
+    .arrow { font-size: 1rem; }
+    .info { padding: 0.2rem 1rem 0.1rem; min-height: 48px; }
+    .i-title { font-size: 1.3rem; }
+    .sp-lbl { font-size: 0.52rem; }
+    .fr-name { font-size: 1.2rem; }
+    footer { padding: 0.6rem 1.2rem 1rem; }
+    .about-name { font-size: 1.8rem; }
+    .about-bio { font-size: 0.78rem; }
+    .about-details { gap: 2rem; }
+    .about-view { padding: 1.5rem; }
+  }
+
+  @media (max-width: 480px) {
+    .hdr-l { display: none; }
+    .hdr-c { font-size: 0.8rem; letter-spacing: 0.25em; }
+    .filters { padding-bottom: 1rem; }
+    .fb { font-size: 0.4rem; padding: 0.25rem 0.4rem; }
+    .i-title { font-size: 1.2rem; }
+    .i-sub { font-size: 0.48rem; }
+    .fr-name { font-size: 1rem; }
+    .about-name { font-size: 1.4rem; }
+    .about-details { gap: 1.5rem; }
+    .about-contact { flex-wrap: wrap; justify-content: center; }
+  }
+
+  @media (max-height: 680px) {
+    header { padding-top: 0.8rem; padding-bottom: 0.8rem; }
+    .filters { padding-bottom: 0.8rem; }
+    .about-bio { font-size: 0.75rem; margin-bottom: 1rem; }
+    .about-details { gap: 1.5rem; margin-bottom: 1rem; }
+    .about-name { font-size: 1.8rem; margin-bottom: 0.2rem; }
+    .about-tagline { margin-bottom: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="grain"></div>
+<div class="vig"></div>
+
+<header>
+  <button class="hdr-l" id="viewToggle">ABOUT ME</button>
+  <div class="hdr-c">ALEX HELO</div>
+  <div class="hdr-r">Portfolio.Work</div>
+</header>
+
+<div class="filters">
+  <button class="fb on" data-f="all">All</button>
+  <button class="fb" data-f="industry">Industry</button>
+  <button class="fb" data-f="ventures">Ventures</button>
+</div>
+
+<div class="portfolio-view" id="portfolioView">
+  <div class="carousel" id="car">
+    <div class="track" id="track"></div>
+  </div>
+
+  <div class="info" style="position:relative;">
+    <div class="arrows">
+      <button class="arrow" id="prev">&larr;</button>
+      <button class="arrow" id="next">&rarr;</button>
+    </div>
+    <div class="info-in" id="ii">
+      <h2 class="i-title" id="iT"></h2>
+      <p class="i-sub" id="iS"></p>
+      <p class="i-year" id="iY"></p>
+      <p class="i-desc" id="iD"></p>
+      <div class="i-tags" id="iG"></div>
+    </div>
+  </div>
+</div>
+
+<div class="about-view" id="aboutView">
+  <div class="about-name">Alex Helo</div>
+  <div class="about-tagline">Software Engineer &middot; Founder &middot; Mexico City</div>
+  <p class="about-bio">
+    I build things that work at scale and ship things that matter. From enterprise data pipelines at Cisco to the booking engine behind 500M travelers at TripAdvisor, from Go microservices powering Zillow's monetization to founding 2Sunrise&mdash;an AI-native talent company rethinking how the best engineers in Latin America work with US teams. I studied computer science at Tec de Monterrey, did ML research at MIT, and I've been writing production code across six companies and three countries since 2020. I speak Java, Go, TypeScript, Python, and enough Spanish, English, and German to get in trouble in most rooms.
+  </p>
+  <div class="about-details">
+    <div class="about-col">
+      <h3>Languages</h3>
+      <p>Java &middot; Go &middot; Python<br>TypeScript &middot; C++ &middot; SQL</p>
+    </div>
+    <div class="about-col">
+      <h3>Tools</h3>
+      <p>React &middot; Spring Boot &middot; Kafka<br>Airflow &middot; Docker &middot; K8s</p>
+    </div>
+    <div class="about-col">
+      <h3>Cloud</h3>
+      <p>AWS &middot; Azure &middot; GCP<br>Grafana &middot; DataDog</p>
+    </div>
+    <div class="about-col">
+      <h3>Human Languages</h3>
+      <p>Spanish (Native)<br>English (C2) &middot; German (B2)</p>
+    </div>
+  </div>
+  <div class="about-contact">
+    <a href="https://github.com/AlexHelo" target="_blank">GitHub</a>
+    <a href="https://linkedin.com/in/AlexHelo" target="_blank">LinkedIn</a>
+    <a href="mailto:itsalexhelo@gmail.com">Email</a>
+    <a href="https://2sunrise.com" target="_blank">2Sunrise</a>
+  </div>
+</div>
+
+<footer>
+  <div class="ft-l">&copy; All rights reserved.</div>
+  <div class="ft-r">
+    <a href="https://github.com/AlexHelo" target="_blank">GH</a>
+    <a href="https://linkedin.com/in/AlexHelo" target="_blank">LI</a>
+    <a href="mailto:itsalexhelo@gmail.com">EM</a>
+  </div>
+</footer>
+
+<script>
+const DATA = [
+  { title:'Banorte', sub:'Cybersecurity & Data Science', role:'Intern', year:'2020 \u2013 2021', cat:'industry', c:'wine', ico:'\u25C8', vhs:'pics/banorte_front.png', spine:'pics/banorte_side.png', desc:'Security dashboards and ML prediction models for Mexico\u2019s largest bank. Cut cybersecurity exposure by 90% and built asset projection models that shaped executive strategy.', tech:['React','TypeScript','Python','ML'] },
+  { title:'K2View', sub:'Software Engineer', role:'SWE', year:'2021 \u2013 2022', cat:'industry', c:'teal', ico:'\u2593', vhs:'pics/k2view_front.png', spine:'pics/k2view_side.png', desc:'High-throughput microservices across SQL, MongoDB, and Cassandra. Delivered a 50% throughput boost through query optimization and clean architectural abstractions.', tech:['Java','JavaScript','MongoDB','Cassandra'] },
+  { title:'MIT', sub:'Machine Learning Research', role:'Researcher', year:'2022 \u00B7 Cambridge, MA', cat:'industry', c:'crimson', ico:'\u25B2', vhs:'pics/mit_front.png', spine:'pics/mit_side.png', desc:'Deep learning research at MIT. Trained convolutional neural networks for medical image classification\u2014pushing clinical-grade diagnostic accuracy in healthcare.', tech:['Python','Deep Learning','Computer Vision','TensorFlow'] },
+  { title:'Travelport', sub:'Software Engineer', role:'SWE', year:'Feb \u2013 Jul 2022', cat:'industry', c:'navy', ico:'\u2708', vhs:'pics/travelport_front.png', spine:'pics/travelport_side.png', desc:'Rebuilt legacy travel-tech APIs on Spring Boot. Squashed 100K+ database inconsistencies, halved the executable footprint, and boosted system efficiency by 150%.', tech:['Java','Spring Boot','REST APIs','PostgreSQL'] },
+  { title:'Cisco', sub:'Sr. Software Engineer', role:'Sr. SWE', year:'Jul \u2013 Nov 2022', cat:'industry', c:'slate', ico:'\u2B21', vhs:'pics/cisco_front.png', spine:'pics/cisco_side.png', desc:'Enterprise data pipelines with Java, Kafka, and Kubernetes. Unified AWS, Azure, and GCP into a single coherent internal platform.', tech:['Java','Kafka','Docker','Kubernetes','AWS'] },
+  { title:'Gradooz', sub:'Lead Developer', role:'Lead Dev', year:'2023', cat:'ventures', c:'coral', ico:'\u2605', vhs:'pics/gradooz_front.png', spine:'pics/gradooz_side.jpg', desc:'Ed-tech platform that gamifies university entrance exam prep. Adaptive learning paths, spaced repetition, and engagement loops that turn studying into a habit.', tech:['React Native','Node.js','PostgreSQL','Redis'] },
+  { title:'TripAdvisor', sub:'Software Engineer II', role:'SWE II', year:'2022 \u2013 2024', cat:'industry', c:'forest', ico:'\u2302', vhs:'pics/tripadvisor_front.png', spine:'pics/tripadvisor_side.jpg', desc:'Full-stack rewrite of the hotel booking engine behind 500M monthly travelers. Shipped A/B experiments generating six-figure profit increases with 15-minute P0 resolution.', tech:['TypeScript','React','Java','PostgreSQL','AWS'] },
+  { title:'Looqs', sub:'Lead Developer', role:'Lead Dev', year:'2024', cat:'ventures', c:'violet', ico:'\u2662', vhs:'pics/looqs_front.png', spine:'pics/looqs_side.jpg', desc:'AI-powered fashion assistant. Personal colorimetry, digital closet management, outfit generation, and smart shopping\u2014computer vision meets personal styling.', tech:['React Native','Python','Computer Vision','AI/ML'] },
+  { title:'Zillow', sub:'Software Development Engineer II', role:'SDE II', year:'Aug 2024 \u2013 Present', cat:'industry', c:'amber', ico:'\u2B22', vhs:'pics/zillow_front.png', desc:'Built the Monetization Proxy\u2014the team\u2019s first Go microservice\u2014powering Zillow Pro launch. CDC pipelines at 99.99% uptime on 8% of total company revenue. Hackweek winner saving $2.16M/yr.', tech:['Go','TypeScript','Python','Airflow','Grafana'] },
+  { title:'2Sunrise', sub:'CEO & Founder', role:'CEO', year:'2025 \u2013 Present', cat:'ventures', c:'sunrise', ico:'\u2600', vhs:'pics/2sunrise_front.png', desc:'AI-powered talent engine bridging Silicon Valley with LATAM\u2019s top 1% engineers. AI-first workflows, Cursor Enterprise training, 98% retention. Not nearshoring\u2014engineering.', tech:['Leadership','AI Strategy','Talent Ops','Nearshoring'] },
+];
+
+const CFG = { spineW:86, openW:300, gap:16, openGap:120, tapeH:58, maxH:480, minH:280 };
+
+let items = [...DATA];
+let idx = -1, pos = -1;
+let scrollOff = 0;
+
+// Drag state
+let isDrag = false, dragMoved = false;
+let dragStartX = 0, dragScrollStart = 0;
+let scrollVel = 0, lastDragX = 0, lastDragT = 0;
+let momId = null, floatId = null, wheelEnd = null;
+
+const track = document.getElementById('track');
+const car = document.getElementById('car');
+const ii = document.getElementById('ii');
+
+// Preload VHS images and store aspect ratios
+function preloadVHS() {
+  return Promise.all(DATA.map(p => {
+    if (!p.vhs) return Promise.resolve();
+    return new Promise(resolve => {
+      const img = new Image();
+      img.onload = () => { p.vhsRatio = img.naturalWidth / img.naturalHeight; resolve(); };
+      img.onerror = resolve;
+      img.src = p.vhs;
+    });
+  }));
+}
+
+function openW(p) {
+  if (p && p.vhsRatio) return Math.round(tapeH() * p.vhsRatio);
+  return CFG.openW;
+}
+
+// ── Helpers ──
+function tapeH() { return Math.min(CFG.maxH, Math.max(CFG.minH, innerHeight * CFG.tapeH / 100)); }
+
+function copyWidth() {
+  // Width of one full copy when all spines
+  return items.length * (CFG.spineW + 2 * CFG.gap);
+}
+
+function calcCenter(gi) {
+  const len = items.length, total = len * 3, ww = car.offsetWidth;
+  let x = 0;
+  for (let j = 0; j < total; j++) {
+    const on = (pos >= 0) && (j === pos);
+    const p = items[j % len];
+    const w = on ? openW(p) : CFG.spineW;
+    const m = on ? CFG.openGap : CFG.gap;
+    x += m;
+    if (j === gi) return Math.round(ww / 2 - (x + w / 2));
+    x += w + m;
+  }
+  return scrollOff;
+}
+
+function applyScroll(anim) {
+  if (anim) {
+    track.style.transition = 'transform 0.4s cubic-bezier(0.25, 1, 0.5, 1)';
+  } else {
+    track.style.transition = 'none';
+  }
+  track.style.transform = `translateX(${scrollOff}px)`;
+  if (!anim) { track.offsetHeight; track.style.transition = ''; }
+}
+
+// ── Build ──
+function build() {
+  track.innerHTML = '';
+  const h = tapeH();
+
+  for (let copy = 0; copy < 3; copy++) {
+    items.forEach((p, i) => {
+      const gi = copy * items.length + i;
+      const on = gi === pos;
+      const el = document.createElement('div');
+      el.className = 't' + (on ? ' on' : '');
+      el.dataset.c = p.c;
+      el.dataset.gi = gi;
+      el.tabIndex = 0;
+      el.style.width = (on ? openW(p) : CFG.spineW) + 'px';
+      el.style.height = h + 'px';
+      el.style.marginLeft = (on ? CFG.openGap : CFG.gap) + 'px';
+      el.style.marginRight = (on ? CFG.openGap : CFG.gap) + 'px';
+
+      const s1 = 28 + Math.random() * 12, s2 = 58 + Math.random() * 14;
+      el.style.setProperty('--wobble-delay', `-${(Math.random() * 3).toFixed(2)}s`);
+
+      // Check if this tape has a VHS cover / spine
+      const vhsImg = p.vhs ? `<img src="${p.vhs}" class="vhs-cover" alt="${p.title} VHS Cover" />` : '';
+      const spineImg = p.spine ? `<img src="${p.spine}" class="spine-img" alt="${p.title} Spine" />` : '';
+
+      el.innerHTML = `
+        <div class="cassette">
+          <img src="pics/casette.png" alt="VHS Cassette" />
+        </div>
+        <div class="sp">
+          ${spineImg}
+          <div class="sp-notch"></div>
+          <span class="sp-lbl">${p.title}</span>
+          <span class="sp-yr">${p.year.slice(-4)}</span>
+          <div class="sp-line" style="top:${s1}%"></div>
+          <div class="sp-line" style="top:${s2}%"></div>
+        </div>
+        <div class="fr">
+          ${vhsImg}
+          <div class="fr-ico">${p.ico}</div>
+          <div class="fr-name">${p.title}</div>
+          <div class="fr-role">${p.sub}</div>
+        </div>`;
+
+      el.addEventListener('click', () => {
+        if (dragMoved) return;
+        if (gi === pos) { closeTape(); return; }
+        openTape(gi);
+      });
+
+      track.appendChild(el);
+    });
+  }
+
+  // Initial scroll: center middle copy
+  scrollOff = calcCenter(items.length + Math.floor(items.length / 2));
+  applyScroll(false);
+  if (idx >= 0) fill(items[idx]); else clearInfo();
+}
+
+// ── Open / Close ──
+function openTape(gi) {
+  const tapes = track.querySelectorAll('.t');
+  const len = items.length;
+
+  tapes.forEach((t, j) => {
+    const on = j === gi;
+    const p = items[j % len];
+    t.classList.toggle('on', on);
+    t.style.width = (on ? openW(p) : CFG.spineW) + 'px';
+    t.style.marginLeft = (on ? CFG.openGap : CFG.gap) + 'px';
+    t.style.marginRight = (on ? CFG.openGap : CFG.gap) + 'px';
+  });
+
+  pos = gi;
+  idx = ((gi % len) + len) % len;
+  scrollOff = calcCenter(gi);
+  applyScroll(true);
+
+  glitch();
+  swapInfo();
+  maybeWrap();
+}
+
+function closeTape() {
+  if (pos < 0) return;
+  const prevPos = pos;
+  const tapes = track.querySelectorAll('.t');
+
+  tapes.forEach(t => {
+    t.classList.remove('on');
+    t.style.width = CFG.spineW + 'px';
+    t.style.marginLeft = CFG.gap + 'px';
+    t.style.marginRight = CFG.gap + 'px';
+  });
+
+  pos = -1; idx = -1;
+
+  // Recalculate scroll so prevPos tape stays centered (now as spine)
+  const len = items.length, total = len * 3, ww = car.offsetWidth;
+  let x = 0;
+  for (let j = 0; j < total; j++) {
+    x += CFG.gap;
+    if (j === prevPos) { scrollOff = Math.round(ww / 2 - (x + CFG.spineW / 2)); break; }
+    x += CFG.spineW + CFG.gap;
+  }
+
+  applyScroll(true);
+  ii.classList.add('out');
+  setTimeout(clearInfo, 160);
+  glitch();
+}
+
+// ── Drag scroll ──
+let dragPending = false;
+
+function onDragStart(x) {
+  dragPending = true; isDrag = false; dragMoved = false;
+  dragStartX = x; dragScrollStart = scrollOff;
+  lastDragX = x; lastDragT = performance.now();
+  scrollVel = 0;
+  stopMomentum();
+}
+
+function onDragMove(x) {
+  if (!dragPending && !isDrag) return;
+  const dx = x - dragStartX;
+
+  // Only start actual drag after threshold
+  if (!isDrag && Math.abs(dx) > 6) {
+    isDrag = true; dragMoved = true;
+    track.style.transition = 'none';
+    car.classList.add('dragging');
+  }
+
+  if (!isDrag) return;
+
+  const now = performance.now();
+  const dt = now - lastDragT;
+  if (dt > 0) scrollVel = (x - lastDragX) / dt * 16;
+  lastDragX = x; lastDragT = now;
+
+  scrollOff = dragScrollStart + dx;
+  track.style.transform = `translateX(${scrollOff}px)`;
+  wrapBounds();
+  startFloat();
+}
+
+function onDragEnd() {
+  dragPending = false;
+  if (!isDrag) return;
+  isDrag = false;
+  car.classList.remove('dragging');
+  if (Math.abs(scrollVel) > 1) startMomentum();
+  else stopFloat();
+}
+
+// ── Momentum ──
+function startMomentum() { stopMomentum(); momId = requestAnimationFrame(momLoop); }
+function stopMomentum() { if (momId) { cancelAnimationFrame(momId); momId = null; } }
+
+function momLoop() {
+  scrollVel *= 0.94;
+  if (Math.abs(scrollVel) < 0.3) { stopMomentum(); stopFloat(); return; }
+  scrollOff += scrollVel;
+  track.style.transition = 'none';
+  track.style.transform = `translateX(${scrollOff}px)`;
+  wrapBounds();
+  momId = requestAnimationFrame(momLoop);
+}
+
+// ── Float effect ──
+function startFloat() {
+  if (floatId) return;
+  car.classList.add('scrolling');
+  floatId = requestAnimationFrame(floatLoop);
+}
+
+function floatLoop() {
+  const tapes = track.querySelectorAll('.t:not(.on)');
+  const t = performance.now() / 1000;
+  const speed = Math.abs(scrollVel);
+  const intensity = Math.min(speed * 0.35, 5);
+  // Tilt in opposite direction of movement — like gravity pulling back
+  const tilt = Math.max(-6, Math.min(6, scrollVel * -0.4));
+
+  tapes.forEach((el, i) => {
+    const phase = (i % items.length) * 0.55;
+    const y = Math.sin(t * 2.5 + phase) * intensity;
+    // Each tape tilts slightly different based on position for organic feel
+    const localTilt = tilt * (0.7 + Math.sin(phase) * 0.3);
+    el.style.transform = `translateY(${y}px) rotate(${localTilt}deg)`;
+  });
+
+  if (intensity > 0.15 || Math.abs(tilt) > 0.05) {
+    floatId = requestAnimationFrame(floatLoop);
+  } else {
+    stopFloat();
+  }
+}
+
+function stopFloat() {
+  if (floatId) { cancelAnimationFrame(floatId); floatId = null; }
+  // Ease back to neutral before re-enabling wobble
+  track.querySelectorAll('.t:not(.on)').forEach(el => {
+    el.style.transform = 'translateY(0) rotate(0deg)';
+  });
+  setTimeout(() => {
+    car.classList.remove('scrolling');
+    track.querySelectorAll('.t:not(.on)').forEach(el => { el.style.transform = ''; });
+  }, 180);
+}
+
+// ── Infinite wrap ──
+function wrapBounds() {
+  if (pos >= 0) return;
+  const cw = copyWidth();
+  const viewCenter = car.offsetWidth / 2 - scrollOff;
+  if (viewCenter < cw * 0.8) {
+    scrollOff -= cw;
+    track.style.transform = `translateX(${scrollOff}px)`;
+  } else if (viewCenter > cw * 2.2) {
+    scrollOff += cw;
+    track.style.transform = `translateX(${scrollOff}px)`;
+  }
+}
+
+function maybeWrap() {
+  const len = items.length;
+  if (pos < 0 || (pos >= len && pos < len * 2)) return;
+  setTimeout(() => {
+    const tapes = track.querySelectorAll('.t');
+    const newGi = len + idx;
+    tapes.forEach(t => t.style.transition = 'none');
+    track.style.transition = 'none';
+    tapes.forEach((t, j) => {
+      const on = j === newGi;
+      const p = items[j % len];
+      t.classList.toggle('on', on);
+      t.style.width = (on ? openW(p) : CFG.spineW) + 'px';
+      t.style.marginLeft = (on ? CFG.openGap : CFG.gap) + 'px';
+      t.style.marginRight = (on ? CFG.openGap : CFG.gap) + 'px';
+    });
+    pos = newGi;
+    scrollOff = calcCenter(newGi);
+    track.style.transform = `translateX(${scrollOff}px)`;
+    track.offsetHeight;
+    tapes.forEach(t => t.style.transition = '');
+    track.style.transition = '';
+  }, 430);
+}
+
+// ── Step (arrows) ──
+function step(dir) {
+  if (idx < 0) {
+    // No tape open: nudge the scroll
+    scrollOff -= dir * (CFG.spineW + CFG.gap * 2);
+    track.style.transition = 'transform 0.35s cubic-bezier(0.25, 1, 0.5, 1)';
+    track.style.transform = `translateX(${scrollOff}px)`;
+    wrapBounds();
+    // Brief float pulse
+    scrollVel = dir * 3;
+    startFloat();
+    setTimeout(stopFloat, 300);
+    return;
+  }
+  openTape(pos + dir);
+}
+
+// ── Info ──
+function swapInfo() {
+  const p = idx >= 0 ? items[idx] : null;
+  if (!p) { ii.classList.add('out'); return; }
+  if (ii.classList.contains('out')) {
+    fill(p);
+    requestAnimationFrame(() => ii.classList.remove('out'));
+    return;
+  }
+  ii.classList.add('out');
+  setTimeout(() => { fill(p); ii.classList.remove('out'); }, 150);
+}
+
+function fill(p) {
+  document.getElementById('iT').textContent = p.title;
+  document.getElementById('iS').textContent = p.sub;
+  document.getElementById('iY').textContent = p.year;
+  document.getElementById('iD').textContent = p.desc;
+  document.getElementById('iG').innerHTML = p.tech.map(t => `<span class="tag">${t}</span>`).join('');
+}
+
+function clearInfo() {
+  ['iT','iS','iY','iD'].forEach(id => document.getElementById(id).textContent = '');
+  document.getElementById('iG').innerHTML = '';
+}
+
+function glitch() {
+  const el = document.createElement('div');
+  el.className = 'vhs';
+  document.body.appendChild(el);
+  el.addEventListener('animationend', () => el.remove());
+}
+
+// ── Mouse drag ──
+car.addEventListener('mousedown', e => {
+  if (e.target.closest('.arrow')) return;
+  if (pos >= 0) return; // no drag while tape open
+  onDragStart(e.clientX);
+});
+document.addEventListener('mousemove', e => {
+  if (!dragPending && !isDrag) return;
+  onDragMove(e.clientX);
+  if (isDrag) e.preventDefault();
+});
+document.addEventListener('mouseup', onDragEnd);
+
+// ── Touch drag ──
+car.addEventListener('touchstart', e => {
+  if (e.target.closest('.arrow')) return;
+  if (pos >= 0) return;
+  onDragStart(e.touches[0].clientX);
+}, { passive: true });
+car.addEventListener('touchmove', e => {
+  onDragMove(e.touches[0].clientX);
+  if (isDrag) e.preventDefault();
+}, { passive: false });
+car.addEventListener('touchend', onDragEnd, { passive: true });
+
+// ── Wheel scroll ──
+car.addEventListener('wheel', e => {
+  e.preventDefault();
+  if (pos >= 0) return; // no wheel scroll while tape open
+  const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+  scrollOff -= d;
+  scrollVel = -d * 0.4;
+  track.style.transition = 'none';
+  track.style.transform = `translateX(${scrollOff}px)`;
+  wrapBounds();
+  startFloat();
+  clearTimeout(wheelEnd);
+  wheelEnd = setTimeout(stopFloat, 120);
+}, { passive: false });
+
+// ── Arrows ──
+document.getElementById('prev').addEventListener('click', () => step(-1));
+document.getElementById('next').addEventListener('click', () => step(1));
+
+// ── Keyboard ──
+document.addEventListener('keydown', e => {
+  if (showingAbout) return;
+  if (e.key === 'ArrowLeft') step(-1);
+  if (e.key === 'ArrowRight') step(1);
+  if (e.key === 'Escape' && idx >= 0) closeTape();
+});
+
+// ── Filters ──
+document.querySelectorAll('.fb').forEach(b => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('.fb').forEach(x => x.classList.remove('on'));
+    b.classList.add('on');
+    const f = b.dataset.f;
+    items = f === 'all' ? [...DATA] : DATA.filter(p => p.cat === f);
+    idx = -1; pos = -1;
+    build(); glitch();
+  });
+});
+
+// ── View toggle ──
+const portfolioView = document.getElementById('portfolioView');
+const aboutView = document.getElementById('aboutView');
+const viewToggle = document.getElementById('viewToggle');
+const filtersEl = document.querySelector('.filters');
+let showingAbout = false;
+
+viewToggle.addEventListener('click', () => {
+  showingAbout = !showingAbout;
+  if (showingAbout) {
+    portfolioView.classList.add('hidden');
+    filtersEl.classList.add('hidden');
+    aboutView.classList.add('visible');
+    viewToggle.textContent = 'BACK / WORK';
+  } else {
+    aboutView.classList.remove('visible');
+    portfolioView.classList.remove('hidden');
+    filtersEl.classList.remove('hidden');
+    viewToggle.textContent = 'ABOUT ME';
+    applyScroll(false);
+  }
+  glitch();
+});
+
+// ── Resize ──
+addEventListener('resize', () => {
+  const h = tapeH();
+  track.querySelectorAll('.t').forEach(t => { t.style.height = h + 'px'; });
+  if (pos >= 0) { scrollOff = calcCenter(pos); }
+  applyScroll(false);
+});
+
+// ── Boot ──
+preloadVHS().then(build);
+</script>
+
+</body>
+</html>
